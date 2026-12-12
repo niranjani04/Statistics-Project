@@ -1,0 +1,72 @@
+---
+title: "How many CGM days are enough? Analysis walk-through"
+output: html_document
+---
+
+Run `Rscript run_all.R` first: this notebook reads the tables and figures it writes, so the numbers here always match the scripts.
+
+```{r setup, include = FALSE}
+# Run code from the project root so paths match run_all.R
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+```
+
+```{r load}
+source("config.R")
+source(file.path("R", "functions.R"))
+tab <- function(name) read.csv(file.path(config$dir_tables, paste0(name, ".csv")))
+fig <- function(name) knitr::include_graphics(normalizePath(file.path(config$dir_figures, paste0(name, ".png"))))
+```
+
+## 1. Cohort
+
+```{r cohort}
+knitr::kable(tab("cohort_flow"))
+knitr::kable(tab("cohort_by_arm"))
+```
+
+Glucose is not stationary over follow-up, so "more days" can also mean "different days":
+
+```{r drift, out.width = "70%"}
+fig("tir_by_week")
+```
+
+## 2. Baseline model: variance components and Spearman-Brown
+
+Daily values are split into between-child variance and day-to-day variance. The one-day ICC and the Spearman-Brown formula then predict the ICC of a k-day average, assuming days are independent and alike.
+
+```{r vc}
+knitr::kable(tab("variance_components"), digits = 3)
+```
+
+## 3. Direct reliability from the data
+
+Two separate windows of k days per child give a test-retest ICC. The red line is the Spearman-Brown prediction from section 2.
+
+```{r icc, out.width = "100%"}
+fig("icc_curves")
+knitr::kable(tab("k_star"))
+```
+
+Agreement looks better when the reference contains the window's own days, the usual method in the literature:
+
+```{r overlap, out.width = "90%"}
+fig("overlap_vs_heldout")
+```
+
+## 4. Treatment effect from k days
+
+```{r effect}
+knitr::kable(tab("effect_full"), digits = 3)
+knitr::kable(tab("effect_by_k"), digits = 3)
+knitr::kable(tab("effect_first_last"), digits = 2)
+```
+
+```{r effect-fig, out.width = "70%"}
+fig("effect_by_k")
+```
+
+## 5. Uncertainty: bootstrap over children
+
+```{r boot}
+knitr::kable(tab("bootstrap_k_star"), digits = 1)
+```

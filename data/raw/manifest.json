@@ -1,0 +1,110 @@
+{
+  "dataset_name": "pedap_wadwa_rct",
+  "dataset_version": "pedap_v2",
+  "dataset_fingerprint": "pedap_v2_420d7d32a3248cfd",
+  "created_at": "2026-09-18T09:42:57.005659+00:00",
+  "preprocessing_script_version": "2.0.0",
+  "git_commit_if_available": null,
+  "raw_files": [
+    "PEDAPDexcomClarityCGM.txt",
+    "PEDAPVisitInfo.txt",
+    "PtRoster.txt"
+  ],
+  "raw_file_sha256": {
+    "PtRoster.txt": "169d660bfad6ba78cc2fc6af566d513144afdf664431592724f108c4bf5d0688",
+    "PEDAPVisitInfo.txt": "5a811ee65882596223a2b1111d35d16ad7893412d7964088bdde2c6d541663c2",
+    "PEDAPDexcomClarityCGM.txt": "59a785fecdf70ffc4100b3d3a935ab33f71c3077d2c8cc24acccfa8be943ad51"
+  },
+  "randomized_n": 102,
+  "clc_n": 68,
+  "sc_n": 34,
+  "cgm_source": "PEDAPDexcomClarityCGM.txt",
+  "participants_with_rct_cgm_by_arm": {
+    "CLC": 68,
+    "SC": 34
+  },
+  "usable_patient_weeks_by_arm": {
+    "CLC": 779,
+    "SC": 390
+  },
+  "median_usable_weeks_by_arm": {
+    "CLC": 12.0,
+    "SC": 12.0
+  },
+  "n_cgm_readings": 2367655,
+  "n_high": 14491,
+  "n_low": 2871,
+  "n_normal": 2350293,
+  "duplicate_timestamp_groups": 2,
+  "conflicting_duplicate_groups": 2,
+  "n_without_week13_visit": 1,
+  "n_week13_out_of_window": 2,
+  "n_dropout_endpoints": 1,
+  "n_randomization_date_discrepancies": 0,
+  "n_participants_with_cgm": 102,
+  "n_participants_without_cgm": 0,
+  "n_usable_patient_weeks": 1169,
+  "n_unusable_patient_weeks": 157,
+  "sc_over_clc_usable_week_ratio": 1.0012836970474968,
+  "cgm_build_stats": {
+    "raw_cgm_rows": 7232665,
+    "raw_cgm_participants": 103,
+    "raw_unparseable_timestamps": 0,
+    "n_high_raw": 40476,
+    "n_low_raw": 8365,
+    "cgm_rows_for_randomized": 7228978,
+    "cgm_rows_in_followup_window": 2367657,
+    "duplicate_timestamp_rows": 4,
+    "duplicate_timestamp_groups": 2,
+    "conflicting_duplicate_groups": 2,
+    "cgm_rows_after_deduplication": 2367655,
+    "n_high": 14491,
+    "n_low": 2871,
+    "n_normal": 2350293
+  },
+  "arm_coverage": [
+    {
+      "arm": "CLC",
+      "randomized": 68,
+      "patients_with_rct_cgm": 68,
+      "patients_with_usable_week": 68,
+      "usable_patient_weeks": 779,
+      "cgm_readings": 1589158,
+      "median_usable_weeks_per_patient": 12.0
+    },
+    {
+      "arm": "SC",
+      "randomized": 34,
+      "patients_with_rct_cgm": 34,
+      "patients_with_usable_week": 34,
+      "usable_patient_weeks": 390,
+      "cgm_readings": 778497,
+      "median_usable_weeks_per_patient": 12.0
+    }
+  ],
+  "files": {
+    "participants": "pedap_participants.csv",
+    "cgm": "pedap_cgm_rct.parquet",
+    "weekly_qc": "pedap_weekly_qc.csv"
+  },
+  "cgm_source_decision": "PEDAPDexcomClarityCGM.txt (the study Dexcom G6 / Dexcom Clarity export) is the SOLE CGM source for BOTH arms.  It is symmetric: both CLC and SC wore a study Dexcom G6 throughout the RCT phase, so using one source for both arms avoids introducing an artificial device/stream effect between arms.  PEDAPTandemCGMDATAGXB.txt (Tandem pump-relayed CGM) is NOT used: during the RCT phase only CLC used the Tandem pump, so it is structurally CLC-only in the SAP follow-up window and would confound treatment arm with data source if mixed with Dexcom for SC.",
+  "followup_definition": "PEDAP SAP: CGM from the fourth calendar day after the randomization visit through the actual 13-week visit (or, for participants without a 13-week visit, through their last recorded visit).",
+  "followup_start_rule": "analysis_start = calendar date of RandDt + 4 days, taken at 00:00 local device time (inclusive).",
+  "followup_end_rule": "analysis_end = calendar date of the actual '13 Week' visit, inclusive of the whole visit day; the half-open upper bound is visit date + 1 day at 00:00.  Participants with no '13 Week' visit fall back to their last recorded visit date (analysis_end_source = last_visit_before_dropout).",
+  "followup_start_offset_days": 4,
+  "followup_end_includes_visit_day": true,
+  "high_imputation": 401.0,
+  "low_imputation": 39.0,
+  "known_event_subtypes": [
+    "HIGH",
+    "LOW"
+  ],
+  "n_rct_weeks": 13,
+  "week_construction": "13 nominal weekly blocks anchored at the randomization calendar date: block w covers [RandDate + 7w, RandDate + 7(w+1)) in calendar days. Every block is intersected with the SAP follow-up window, so block 0 is truncated at its start; the final block (w=12) always ends at the actual follow-up end, extending or truncating the nominal boundary.",
+  "cgm_sampling_minutes": 5.0,
+  "weekly_min_cgm_hours": 72.0,
+  "usability_rule": "A patient-week is usable when it holds at least 72 hours of CGM, computed as n_readings * 5 / 60 after de-duplication (SAP minimum of 72 hours).",
+  "duplicate_rule": "Exact duplicates (same PtID, timestamp and glucose encoding) collapse to a single reading.  Conflicting duplicates (same PtID and timestamp, different value or HIGH/LOW flag) are resolved deterministically by keeping the smallest RecID; their counts are recorded in manifest.json as duplicate_timestamp_groups and conflicting_duplicate_groups.",
+  "missing_data_rule": "CGM gaps are never interpolated and no artificial observation is created.  No 40/400 validity threshold and no winsorization is applied: HIGH and LOW readings enter the analysis at their SAP imputed values.  A week without enough CGM is flagged usable=False but the participant and all their other weeks are retained.",
+  "high_low_rule": "v2 ACTIVE encoding (PEDAPDexcomClarityCGM.txt, EventSubType): EventSubType=='HIGH' -> 401 mg/dL; EventSubType=='LOW' -> 39 mg/dL; otherwise keep the raw CGM reading.  The imputed value comes from EventSubType, not from trusting the raw CGM number, though the raw file's CGM column is asserted to already agree (401/39) as a data-quality check.  No 40/400 threshold, no winsorization.  (An auxiliary numeric HighLowIndicator encoding for the unused Tandem file is also implemented -- see apply_high_low -- but does not participate in v2.)"
+}
